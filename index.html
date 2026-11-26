@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binary Hacker Challenge | COA Security Terminal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <div class="terminal-shell">
+    <!-- Top Cybersecurity Telemetry Bar -->
+    <header class="sys-topbar">
+      <div class="sys-brand">
+        <span class="status-dot"></span>
+        <span class="sys-label">ROOT@COA-TERM:~#</span>
+        <span class="sys-sub">CYBER-LAB // SEC_SIM v2.0</span>
+      </div>
+      <div class="sys-meta">
+        <button
+          id="sound-toggle-btn"
+          class="btn btn-ghost btn-sm sound-btn"
+          type="button"
+          aria-pressed="false"
+          title="Toggle terminal sound effects (muted by default)"
+        >
+          [ AUDIO: MUTED ]
+        </button>
+        <span class="badge badge-live">UPLINK ACTIVE</span>
+        <span class="cursor-blink" aria-hidden="true">_</span>
+      </div>
+    </header>
+
+    <!-- ==================== START SCREEN ==================== -->
+    <main id="start-screen" class="screen active" aria-label="Start Screen">
+      <section class="terminal-card hero-card">
+        <div class="hero-header">
+          <div>
+            <div class="terminal-eyebrow">// COMPUTER ORGANIZATION &amp; ARCHITECTURE SIMULATION</div>
+            <h1 class="glitch-title">
+              BINARY HACKER CHALLENGE<span class="cursor-blink">_</span>
+            </h1>
+          </div>
+          <div class="terminal-boot-box" aria-hidden="true">
+            <div class="boot-line">&gt; INIT COA_KERNEL... <span class="ok">OK</span></div>
+            <div class="boot-line">&gt; BITWISE_ALU_UNIT... <span class="ok">READY</span></div>
+            <div class="boot-line">&gt; ISA_DECODER_16B... <span class="ok">ONLINE</span></div>
+            <div class="boot-line">&gt; TARGET_NODES [1-3]... <span class="warn">EXPOSED</span></div>
+          </div>
+        </div>
+
+        <div class="story-banner">
+          <div class="story-tag">// MISSION DOSSIER</div>
+          <p class="storyline">
+            An experimental mainframe is protected by five layered Computer Organization &amp; Architecture firewalls.
+            As an ethical penetration tester, breach each security layer by converting number systems, evaluating
+            8-bit bitwise logic gates, and decoding raw 16-bit machine instructions before the intrusion timer expires.
+          </p>
+        </div>
+
+        <!-- Level-Selection Roadmap -->
+        <section class="roadmap-section" aria-label="Level Selection Roadmap">
+          <div class="section-heading-row">
+            <h2 class="panel-title">&gt; SECURITY BREACH ROADMAP</h2>
+            <span class="roadmap-hint">Select any unlocked node or initialize from Level 1</span>
+          </div>
+          <div id="start-level-list" class="roadmap-cards">
+            <!-- Populated dynamically by game.js -->
+          </div>
+        </section>
+
+        <div class="rules-grid">
+          <div class="panel-box">
+            <h2 class="panel-title">&gt; ENGAGEMENT RULES</h2>
+            <ul class="rules-list">
+              <li><span class="highlight">5 Security Levels</span> (1&ndash;3 Playable, 4&ndash;5 Locked) &bull; 5 challenges per level</li>
+              <li><span class="highlight">+100 PTS</span> per breached node + <span class="highlight">Time Bonus</span> (remaining seconds)</li>
+              <li><span class="highlight">3 Lives</span> per level &bull; Wrong payloads or timeouts deduct 1 life</li>
+              <li><span class="highlight">1 Hint</span> per level &bull; Costs <span class="highlight">-20 PTS</span></li>
+              <li>Press <kbd>Enter</kbd> to submit answers and advance quickly</li>
+            </ul>
+          </div>
+
+          <div class="panel-box">
+            <h2 class="panel-title">&gt; COA SKILLS TESTED</h2>
+            <ul class="rules-list">
+              <li><span class="highlight">Number Systems:</span> Decimal, 8-bit Binary, Hex, Two's Complement</li>
+              <li><span class="highlight">ALU Logic Gates:</span> 8-bit AND, OR, XOR, NOT, Left/Right Shifts</li>
+              <li><span class="highlight">ISA Decoding:</span> 16-bit <span class="highlight">[4b OPCODE | 4b REG | 8b OPERAND]</span></li>
+              <li><span class="highlight">Rank Tiers:</span> Script Kiddie &rarr; Hacker &rarr; Elite Hacker</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="start-actions">
+          <button id="start-btn" class="btn btn-primary btn-lg" type="button">
+            [ INITIALIZE BREACH: LEVEL 1 ]
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== GAME SCREEN ==================== -->
+    <main id="game-screen" class="screen" aria-label="Game Screen" hidden>
+      <!-- Level Roadmap Bar -->
+      <nav class="level-roadmap" aria-label="Security Level Progress">
+        <div class="roadmap-node" data-level="1">1. GATE KEEPER</div>
+        <div class="roadmap-node" data-level="2">2. LOGIC GATE</div>
+        <div class="roadmap-node" data-level="3">3. OPCODE CRACKER</div>
+        <div class="roadmap-node" data-level="4">4. MEMORY VAULT</div>
+        <div class="roadmap-node" data-level="5">5. KERNEL OVERRIDE</div>
+      </nav>
+
+      <!-- HUD Stats Bar -->
+      <section class="hud-bar" aria-label="Player Status">
+        <div class="hud-item">
+          <span class="hud-label">LEVEL</span>
+          <span id="hud-level" class="hud-value">1 / 5</span>
+        </div>
+        <div class="hud-item hud-wide">
+          <span class="hud-label">SYSTEM NODE</span>
+          <span id="hud-level-name" class="hud-value">GATE KEEPER</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">LIVES</span>
+          <span id="hud-lives" class="hud-value lives-display">&#9829; &#9829; &#9829;</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">TIMER</span>
+          <span id="hud-timer" class="hud-value">60s</span>
+          <div class="timer-track" aria-hidden="true">
+            <div id="timer-bar" class="timer-bar"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard Workspace: Challenge Terminal + Live Activity Console -->
+      <div class="dashboard-grid">
+        <!-- Main Challenge Card -->
+        <section id="challenge-card" class="terminal-card challenge-card">
+          <div class="challenge-header">
+            <span id="question-progress" class="badge">CHALLENGE 1 OF 5</span>
+            <span id="question-topic" class="badge badge-topic">COA FUNDAMENTALS</span>
+            <button id="cheatsheet-toggle-btn" class="btn btn-ghost btn-sm" type="button" hidden>
+              [ INSTRUCTION FORMAT CHEAT SHEET ]
+            </button>
+          </div>
+
+          <!-- Level Progress Bar -->
+          <div class="challenge-meter" aria-hidden="true">
+            <div id="challenge-meter-fill" class="challenge-meter-fill"></div>
+          </div>
+
+          <!-- Collapsible Level 3 Instruction Format Cheat Sheet -->
+          <aside id="cheatsheet-panel" class="cheatsheet-panel" hidden>
+            <div class="cheatsheet-title">// 16-BIT INSTRUCTION ARCHITECTURE</div>
+            <div class="bit-diagram" aria-label="16-bit instruction bit layout">
+              <div class="bit-seg seg-op">
+                <span class="seg-bits">BITS 15&ndash;12 (4b)</span>
+                <strong>OPCODE</strong>
+              </div>
+              <div class="bit-seg seg-reg">
+                <span class="seg-bits">BITS 11&ndash;8 (4b)</span>
+                <strong>REGISTER (R0&ndash;R15)</strong>
+              </div>
+              <div class="bit-seg seg-oper">
+                <span class="seg-bits">BITS 7&ndash;0 (8b)</span>
+                <strong>OPERAND (0&ndash;255)</strong>
+              </div>
+            </div>
+            <div id="cheatsheet-content" class="cheatsheet-grid"></div>
+          </aside>
+
+          <!-- Question Display -->
+          <div class="question-stage">
+            <p id="question-prompt" class="question-prompt">Loading security challenge...</p>
+            <div id="question-code" class="code-block" hidden></div>
+          </div>
+
+          <!-- Input & Action Controls -->
+          <form id="answer-form" class="input-row" autocomplete="off">
+            <label for="answer-input" class="prompt-prefix">root@hack:~#</label>
+            <input
+              id="answer-input"
+              type="text"
+              placeholder="Enter payload and press Enter..."
+              spellcheck="false"
+              autocomplete="off"
+            />
+            <button id="submit-btn" class="btn btn-primary" type="submit">EXECUTE</button>
+          </form>
+
+          <div class="utility-row">
+            <button id="hint-btn" class="btn btn-warning" type="button">
+              HINT (-20 PTS) [1 LEFT]
+            </button>
+            <button id="next-btn" class="btn btn-primary" type="button" hidden>
+              NEXT CHALLENGE &gt;&gt;
+            </button>
+            <button id="abort-btn" class="btn btn-danger-ghost btn-sm" type="button">
+              ABORT MISSION
+            </button>
+          </div>
+
+          <!-- Hint Box -->
+          <div id="hint-box" class="terminal-alert alert-hint" hidden>
+            <div class="alert-badge">// DECRYPTED INTEL [-20 PTS]</div>
+            <span id="hint-text" class="hint-body"></span>
+          </div>
+
+          <!-- Feedback & Explanation Box -->
+          <div id="feedback-box" class="terminal-alert" hidden role="status" aria-live="polite">
+            <div id="feedback-status" class="feedback-title"></div>
+            <div id="feedback-detail" class="feedback-detail"></div>
+            <div id="explanation-box" class="explanation-box" hidden>
+              <div class="explanation-title">// STEP-BY-STEP COA ANALYSIS</div>
+              <pre id="explanation-text" class="explanation-text"></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Side Animated Hacking Terminal Console -->
+        <aside class="terminal-card live-console-card" aria-label="Live Intrusion Log">
+          <div class="console-header">
+            <span class="console-title">&gt; LIVE INTRUSION FEED</span>
+            <span class="console-pill">STREAMING</span>
+          </div>
+          <div id="terminal-log" class="terminal-log" role="log" aria-live="polite"></div>
+          <div class="console-footer">
+            <span class="prompt-dim">tty0 &gt;</span>
+            <span class="console-status">Awaiting operator input</span><span class="cursor-blink">_</span>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ==================== END SCREEN ==================== -->
+    <main id="end-screen" class="screen" aria-label="End Screen" hidden>
+      <section class="terminal-card end-card">
+        <div id="end-eyebrow" class="terminal-eyebrow">// SESSION TERMINATED</div>
+        <h1 id="end-title" class="end-title">MISSION COMPLETE</h1>
+        <p id="end-summary" class="storyline"></p>
+
+        <div class="end-stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">FINAL SCORE</span>
+            <span id="final-score" class="stat-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">FINAL RANK</span>
+            <span id="final-rank" class="stat-value rank-badge">Script Kiddie</span>
+            <span id="rank-subtitle" class="stat-sub">Trainee Penetration Tester</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">LEVELS CLEARED</span>
+            <span id="final-levels" class="stat-value">0 / 5</span>
+          </div>
+        </div>
+
+        <!-- Detailed Score Breakdown -->
+        <div class="panel-box breakdown-panel">
+          <h2 class="panel-title">&gt; MISSION TELEMETRY SUMMARY</h2>
+          <div id="score-breakdown" class="breakdown-grid">
+            <div class="breakdown-item">
+              <span class="breakdown-label">SOLVED NODES</span>
+              <strong id="stat-solved">0</strong>
+            </div>
+            <div class="breakdown-item">
+              <span class="breakdown-label">TIME BONUS PTS</span>
+              <strong id="stat-time-bonus">+0</strong>
+            </div>
+            <div class="breakdown-item">
+              <span class="breakdown-label">HINTS USED</span>
+              <strong id="stat-hints">0 (-0 pts)</strong>
+            </div>
+            <div class="breakdown-item">
+              <span class="breakdown-label">ACCURACY</span>
+              <strong id="stat-accuracy">0%</strong>
+            </div>
+          </div>
+        </div>
+
+        <div id="locked-notice" class="terminal-alert alert-hint" hidden>
+          <strong>// SYSTEM NOTICE:</strong> Levels 1&ndash;3 have been breached! Levels 4 (Memory Vault) and 5 (Kernel Override) are currently locked placeholders for the next development phase.
+        </div>
+
+        <div class="start-actions end-actions">
+          <button id="restart-btn" class="btn btn-primary btn-lg" type="button">
+            [ RESTART CHALLENGE ]
+          </button>
+          <button id="home-btn" class="btn btn-ghost btn-lg" type="button">
+            [ RETURN TO ROADMAP ]
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="instructions.js"></script>
+  <script src="generators.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
