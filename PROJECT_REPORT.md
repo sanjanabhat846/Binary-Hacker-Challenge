@@ -1,145 +1,126 @@
 # Project Report: Binary Hacker Challenge
-
-## 1. Abstract
-
-**Binary Hacker Challenge** is an interactive, browser-based educational simulation game designed to help undergraduate Computer Organization and Architecture (COA) students master low-level computing concepts through problem-solving. Built entirely with standard **HTML5**, **CSS3**, and **Vanilla JavaScript**—without external frameworks, backend servers, or databases—the application places the learner inside a cybersecurity terminal where each virtual security firewall is breached by solving dynamically generated COA puzzles. The current completed scope covers **Phases 1, 2, and 3**: **Level 1 (Gate Keeper)** for number systems and two's complement arithmetic, **Level 2 (Logic Gate)** for 8-bit bitwise ALU operations, and **Level 3 (Opcode Cracker)** for 16-bit machine instruction encoding, decoding, and field extraction. Levels 4 (`Memory Vault`) and 5 (`Kernel Override`) remain locked placeholders for future development.
+**An Interactive Computer Organization & Architecture Simulation Terminal**
 
 ---
 
-## 2. Introduction
+## 1. Project Overview & Objective
 
-Understanding how a processor represents numbers, manipulates individual bits inside an Arithmetic Logic Unit (ALU), and decodes binary machine instructions is foundational to Computer Organization and Architecture. Many beginners struggle with these concepts because textbook exercises feel abstract and detached from real computing systems.
+### 1.1 Overview
+**Binary Hacker Challenge** is an educational, browser-based gamified learning platform developed to help undergraduate Computer Science and Engineering students master core Computer Organization and Architecture (COA) concepts. Styled as an interactive cybersecurity penetration-testing terminal, the game tasks the player with breaching five layered mainframe security firewalls by solving dynamically generated hardware and machine-level puzzles.
 
-**Binary Hacker Challenge** bridges that gap by framing COA exercises as an ethical hacking simulation. Instead of static multiple-choice quizzes, the system dynamically generates random 8-bit and 16-bit problems, enforces a 60-second timer per challenge, awards time-bonus points, limits lives and hints per level, and reveals step-by-step COA derivations immediately after each solved node.
+The project is built entirely using standard **HTML5**, **CSS3**, and **Vanilla JavaScript (ES6)**. It operates 100% client-side with zero external libraries, frameworks, package managers, build steps, or backend databases. Students can run the entire simulation immediately by opening `index.html` in any standard web browser.
 
----
-
-## 3. Problem Statement
-
-Traditional COA learning tools either rely on static worksheets—where students memorize fixed answers—or require server installations and complex toolchains to run locally. Beginners need a zero-setup, engaging, and self-checking practice environment that:
-1. Generates fresh, non-hardcoded COA problems every session.
-2. Validates flexible answer formats (such as binary strings with or without leading zeros, optional `0x` hex prefixes, and assembly spacing).
-3. Explains *why* an answer is correct with step-by-step bit-level breakdowns.
-4. Runs offline by simply opening `index.html` in any modern desktop or mobile browser.
+### 1.2 Core Objectives
+- **Transform Abstract Theory into Active Practice:** Replace static textbook exercises with randomized, real-time problem-solving.
+- **Reinforce Fundamental COA Concepts:** Provide deep hands-on practice in number systems, ALU bitwise operations, instruction set architecture (ISA) encoding/decoding, and CPU memory addressing modes.
+- **Instant Pedagogical Feedback:** Accompany every answer with immediate step-by-step architectural derivations and truth tables.
+- **Zero-Barrier Accessibility:** Ensure cross-platform compatibility across Windows, macOS, and Linux without requiring installation, command-line setup, or network connectivity.
 
 ---
 
-## 4. Objectives
+## 2. COA Concepts Used Per Level
 
-- Build an intuitive, responsive, cybersecurity-themed terminal interface using only HTML, CSS, and Vanilla JavaScript.
-- Implement a reliable game engine supporting levels, lives (`3` per level), scoring (`+100` base + time bonus), hints (`1` per level, `-20` points), countdown timer (`60s`), progression, and restart.
-- Implement dynamic random question generators for **Level 1 (Gate Keeper)** and **Level 2 (Logic Gate)** with `& 0xFF` 8-bit masking.
-- Implement a custom 16-bit machine instruction encoder/decoder and three challenge modes for **Level 3 (Opcode Cracker)** (`[4-bit opcode | 4-bit register | 8-bit operand]`), complete with a toggleable cheat sheet.
-- Clearly represent **Level 4** and **Level 5** as locked placeholders within the current Phase 1–3 release.
-
----
-
-## 5. Technologies Used
-
-| Layer | Technology | Purpose |
-| ----- | ---------- | ------- |
-| Structure | **HTML5** (`index.html`) | Semantic Start, Game, and End screens, HUD, cheat sheet, and live intrusion log |
-| Presentation | **CSS3** (`style.css`) | Dark terminal styling, neon accents, CRT scanlines, animations, responsive grids |
-| Logic & Audio | **Vanilla JavaScript (ES6)** (`game.js`, `generators.js`, `instructions.js`) | Game state engine, Web Audio API SFX (muted by default), dynamic generators, ISA codec |
-| Runtime | **Modern Web Browser** (`file://`) | Zero-dependency execution via classic `<script>` tags on Windows, macOS, or Linux |
-
----
-
-## 6. System Architecture
-
-The application follows a modular, client-side three-script architecture loaded sequentially by `index.html` (`instructions.js` → `generators.js` → `game.js`):
+The simulation is structured into five progressively challenging security levels, each mapping directly to fundamental units of standard university COA curricula:
 
 ```text
-+-------------------------------------------------------------------+
-|                           index.html                              |
-|  Start Screen (Roadmap) | Game Screen (HUD + Feed) | End Screen   |
-+---------------------------------+---------------------------------+
-                                  |
-                                  v
-+-------------------------------------------------------------------+
-|                             game.js                               |
-|  State Machine, 60s Timer, Score/Lives/Hints, Web Audio, DOM UI   |
-+-----------------+---------------------------------+---------------+
-                  |                                 |
-                  v                                 v
-+-----------------------------------+   +---------------------------+
-|           generators.js           |   |      instructions.js      |
-|  Level Metadata (Levels 1-5)      |-->|  Level 3 ISA (16-bit)     |
-|  Level 1: Number Systems          |   |  encode() & decode()      |
-|  Level 2: 8-bit Bitwise (& 0xFF)  |   |  3 Question Generators    |
-+-----------------------------------+   +---------------------------+
+Level 1: Gate Keeper      --> Number Systems & Two's Complement Representation
+Level 2: Logic Gate        --> 8-Bit Arithmetic Logic Unit (ALU) Operations & Bit Masking
+Level 3: Opcode Cracker    --> 16-Bit Instruction Set Architecture (ISA) & Machine Code
+Level 4: Memory Maze       --> CPU Addressing Modes & Effective Address (EA) Calculation
+Level 5: Final Vault       --> Integrated Systems Penetration & Rapid-Fire Security Override
 ```
 
-- **`instructions.js` (`window.Instructions`)**: Self-contained 16-bit ISA module containing the 8-entry opcode table (`0001`–`1000`), `encode(opcode, reg, operand)`, `decode(binary16)`, `CHEAT_SHEET`, and Level 3 question builders.
-- **`generators.js` (`window.Generators`)**: Holds the 5-level registry (`Levels 1–3` playable, `Levels 4–5` `locked: true`), Level 1 and Level 2 dynamic generators, built-in `runConsoleTests()`, and routes `getQuestionsForLevel(3)` to `Instructions.generateQuestions()`.
-- **`game.js` (`window.Game`)**: Coordinates screen transitions, timer intervals, form submission, `Enter`-key handling, hint decryption, live terminal logging, synthesized audio cues (muted by default), and end-screen rank/telemetry reporting.
+### Level 1: GATE KEEPER — Number Systems & Data Representation
+- **Unsigned Binary & Positional Weights:** Converting between decimal integers (`0–255`) and 8-bit binary strings using power-of-two positional bit weights ($2^7 = 128$ down to $2^0 = 1$).
+- **Hexadecimal Representation:** Grouping 8-bit bytes into two 4-bit nibbles for compact machine-level representation.
+- **Two's Complement Signed Representation:** Finding the 8-bit binary representation of negative integers ($-1$ to $-128$) via the canonical inversion algorithm:
+  $$\text{Two's Complement} = \sim(\text{Magnitude}) + 1$$
+
+### Level 2: LOGIC GATE — 8-Bit ALU Bitwise Operations
+- **Bitwise Logic Gates:** Evaluating bitwise `AND`, `OR`, and `XOR` bit-by-bit across two 8-bit registers.
+- **Bitwise Inversion (`NOT`):** Flipping every bit in an 8-bit register with strict `& 0xFF` masking to avoid 32-bit JavaScript integer sign extension.
+- **Logical Shift Operations:** Simulating hardware shift registers using Shift Left (`SHL` / `<<`) and unsigned Shift Right (`SHR` / `>>>`), demonstrating bit overflow discard and zero-padding.
+
+### Level 3: OPCODE CRACKER — 16-Bit Instruction Set Architecture (ISA)
+- **Fixed-Width Instruction Format:** Implementing a standard 16-bit processor instruction layout divided into three distinct bit-fields:
+  $$\text{Instruction [15:0]} = [\text{4-bit Opcode (15:12)} \mid \text{4-bit Register Index (11:8)} \mid \text{8-bit Operand (7:0)}]$$
+- **Opcode Decoding Table:** Decoding the processor's 8 fundamental machine operations: `LOAD (0001)`, `STORE (0010)`, `ADD (0011)`, `SUB (0100)`, `AND (0101)`, `OR (0110)`, `JMP (0111)`, and `HALT (1000)`.
+- **Machine Code Translation:** Round-trip translation between raw binary machine words and human-readable assembly mnemonics (e.g., `0001 0010 00001111` $\Longleftrightarrow$ `LOAD R2, 15`).
+
+### Level 4: MEMORY MAZE — CPU Addressing Modes & Memory Inspection
+- **Five Primary Addressing Modes:**
+  1. **Immediate Addressing:** Operand is specified directly within the instruction (`LOAD R0, #42`); no memory lookup required.
+  2. **Direct Addressing:** The instruction contains the explicit memory address (`LOAD R0, [0x24]`); Effective Address (EA) is the embedded constant.
+  3. **Register Addressing:** Operand resides directly inside a general-purpose CPU register (`LOAD R0, R2`).
+  4. **Register Indirect Addressing:** The CPU register holds a memory pointer (`LOAD R0, [R1]`); $\text{EA} = [\text{R1}]$.
+  5. **Indexed (Base + Offset) Addressing:** $\text{EA}$ is dynamically computed by summing the contents of a base register and a constant displacement offset:
+     $$\text{EA} = \text{Base Register} + \text{Offset}$$
+- **Hardware Inspection Panel:** Displays a live CPU register file (`R0`–`R3`) alongside an 8-to-10 entry RAM memory segment (`0x20`–`0x29`).
+
+### Level 5: FINAL VAULT — Rapid-Fire Comprehensive Systems Penetration
+- **Mixed Sampling:** Dynamically draws questions from all previous levels under a high-stress **30-second rapid timer**.
+- **Capstone Synthesis:** Tests student reflexes and conceptual fluency under strict time constraints.
 
 ---
 
-## 7. Explanation of Levels 1, 2, and 3
+## 3. Design & Architecture
 
-### Level 1: GATE KEEPER (`generators.js`)
-Generates 5 randomized challenges covering all four foundational number-system tasks:
-1. **Decimal to 8-bit Binary**: Converts random integers (`5–250`) to 8-bit binary (`to8BitBinary`), accepting answers with or without leading zeros when unambiguous.
-2. **Binary to Decimal**: Converts 8-bit binary values to unsigned decimal integers (`0–255`).
-3. **Decimal to Hexadecimal**: Converts decimal integers (`16–255`) to 2-digit uppercase hexadecimal (`0x` prefix optional).
-4. **8-Bit Two's Complement**: Converts negative integers (`-1` to `-127`) into 8-bit two's complement representation (`invert bits + 1`).
+### 3.1 Software Architecture
+The application follows a clean, modular design composed of four decoupled components:
 
-### Level 2: LOGIC GATE (`generators.js`)
-Generates 5 randomized challenges selected from 6 bitwise ALU operations, all strictly masked to 8 bits using `& 0xFF`:
-- **Binary Operators:** `AND` (`&`), `OR` (`|`), `XOR` (`^`) on two random 8-bit values.
-- **Unary Operator:** `NOT` (`(~a) & 0xFF`).
-- **Shift Operators:** Left shift (`<< 1..3`) and unsigned right shift (`>>> 1..3`).
-Every challenge provides an aligned bit-by-bit explanation inside the step-by-step COA analysis panel.
+```text
++---------------------------------------------------------------------------------------+
+|                                    index.html                                         |
+|    Cyber Telemetry Topbar  |  Interactive Roadmap  |  Hardware Panels  |  End Screen  |
++-------------------------------------------+-------------------------------------------+
+                                            |
+                                            v
++---------------------------------------------------------------------------------------+
+|                                      game.js                                          |
+|    Game State Machine  •  HUD & Timer Engine  •  Input Hardening  •  LocalStorage      |
+|    Typing Animation    •  Web Audio Synthesizer •  Live Terminal Intrusion Log        |
++-----------------------------------+-----------------------------------+---------------+
+                                    |                                   |
+                                    v                                   v
++-----------------------------------------------+   +-----------------------------------+
+|                 generators.js                 |   |          instructions.js          |
+|  Levels 1, 2, 4, 5 Random Question Builders   |-->|  16-Bit Instruction Codec        |
+|  Memory Table & Register State Generator      |   |  Opcode Lookup Table & Assembly   |
+|  Addressing Mode Rule Explanations & EAs      |   |  Interactive Layout Cheat Sheet   |
++-----------------------------------------------+   +-----------------------------------+
+```
 
-### Level 3: OPCODE CRACKER (`instructions.js`)
-Implements a fixed-width 16-bit machine instruction format:
-`[4-bit opcode | 4-bit register | 8-bit operand]`
-using the exact opcode table (`0001 LOAD`, `0010 STORE`, `0011 ADD`, `0100 SUB`, `0101 AND`, `0110 OR`, `0111 JMP`, `1000 HALT`).
-Generates 5 randomized challenges across all three required formats:
-1. **Binary to Assembly**: e.g., `0001 0010 00001111` → `LOAD R2, 15`.
-2. **Assembly to 16-bit Binary**: e.g., `LOAD R2, 15` → `0001 0010 00001111` (spaces optional).
-3. **Individual Field Extraction**: Identify only the opcode mnemonic, register number (`R2` or `2`), or decimal operand value.
-Includes a toggleable **Instruction Format Cheat Sheet** with a bit-segment diagram and opcode descriptions.
-
----
-
-## 8. COA Concepts Demonstrated
-
-- Positional binary (base-2) and hexadecimal (base-16) representations.
-- Signed integer representation using 8-bit two's complement arithmetic.
-- Bitwise ALU logic gates (`AND`, `OR`, `XOR`, `NOT`) and logical bit shifting (`<<`, `>>`).
-- Fixed-width 8-bit register masking (`& 0xFF`).
-- Instruction Set Architecture (ISA) fixed-length 16-bit encoding (`opcode | register | operand`).
-- Instruction fetch/decode field slicing and mnemonic-to-binary translation.
+### 3.2 Visual & Audio Design (UI/UX)
+- **Cyberpunk Terminal Aesthetic:** Styled with dark high-contrast green (`#00ff66`), amber warnings (`#ffb800`), and CRT scanline overlays.
+- **Live Intrusion Activity Log:** A streaming side terminal logs every executed payload, granted access, hint decryption, and security alert.
+- **Snap Typewriter Prompt Animation:** Prompts type out smoothly at 12ms per character with a blinking cursor, instantly completing if the user begins typing.
+- **Glitch Effect on Access Denied:** Submitting a wrong answer triggers a chromatic aberration shake animation with red/cyan color shifts.
+- **Web Audio API Synthesizer:** Built-in synthesized tones (clicks, granted chimes, denied buzzers, level-up fanfares, and vault-unlocked themes) that operate with zero external audio files and default to muted for quiet lab environments.
 
 ---
 
-## 9. Implementation Details
+## 4. How It Works (System Mechanics)
 
-- **No-Server `file://` Compatibility**: Uses IIFE modules attached to `window` (`Instructions`, `Generators`, `Game`) rather than ES `import/export`, avoiding browser CORS blocks when opening `index.html` directly on Windows.
-- **Consistent Scoring & Ranks**: Each solved challenge awards `100 + timeLeft` points; each level allows `3` lives and `1` hint (`-20` points). Final ranks (`Script Kiddie`, `Hacker`, `Elite Hacker`) are computed from levels cleared and total score.
-- **Web Audio Synthesis**: `playTone()` synthesizes subtle feedback tones via `AudioContext` only when the user unmutes `[ AUDIO: MUTED ]`.
-
----
-
-## 10. Testing Results
-
-Automated verification was executed in Node.js (syntax checking with `node -c` and a 16-case VM DOM/logic test script `complete_qa_test.js`):
-- **Syntax checks (`instructions.js`, `generators.js`, `game.js`)**: `0` errors.
-- **Complete QA suite (`TC-01` through `TC-16`)**: **16 / 16 passed**, covering Level 1 conversions & two's complement, Level 2 bitwise ops & `& 0xFF` masking, Level 3 `encode`/`decode` & all 3 question types, 5 questions/level, 3 lives/level, score + time bonus, hint `-20` deduction, 60s timer expiration & 3-timeout lockdown, invalid input rejection, progression `1 → 2 → 3`, locked Levels 4–5, and restart reset.
-- *Limitation note:* Automated live Chrome DevTools execution could not run in this environment because Chrome remote debugging (`DevToolsActivePort`) was not enabled; UI layout and Web Audio output should be visually confirmed by double-clicking `index.html` in Edge or Chrome on Windows.
+1. **State Machine & Game Loop:** `Game.startGame(levelId)` initializes score, lives (`3`), level index, and telemetry. Each level generates 5 randomized questions.
+2. **Input Hardening & Error Tolerance:** User inputs are screened by `validateInputFormat(q, rawInput)` before mathematical checking. Format errors (letters in binary fields, wrong bit lengths, hex overflow) output a friendly warning and **do not cost lives**. Only mathematically incorrect payloads deduct a life.
+3. **Scoring & Time Bonus:** Each solved node awards `+100` base points plus a time bonus equal to the remaining seconds on the timer (`+1 pt/sec`).
+4. **Intelligent Hint System:** Players may spend `-20` points once per level to decrypt an architectural hint explaining the underlying formula.
+5. **Persistent High Scores:** Scores are saved to browser `localStorage` inside safe `try/catch` blocks, surviving page refreshes.
+6. **Sequential Progression to Vault Unlocked:** Clearing Level 1 through Level 5 culminates in a dramatic **"VAULT UNLOCKED"** victory screen, calculating student rank from **Script Kiddie** to **Elite Hacker**.
 
 ---
 
-## 11. Conclusion
+## 5. Learning Outcomes
 
-**Binary Hacker Challenge** successfully delivers Phases 1, 2, and 3 as a polished, zero-dependency educational COA game. By combining randomized question generation, flexible input validation, step-by-step bit explanations, and an authentic cybersecurity dashboard, it serves as both an effective study aid and a clean demonstration of front-end engineering fundamentals.
+By interacting with the simulation, students achieve concrete, demonstrable learning outcomes:
+- **Mastery of Bit-Level Math:** Confidently convert between binary, hex, decimal, and signed two's complement without relying on calculators.
+- **Intuitive Grasp of ALU Operations:** Understand the exact hardware behavior of masking, logical shifts, and bitwise logic.
+- **De-mystifying Machine Code:** Understand how high-level code translates into fixed-width binary instruction words decoded by processor control units.
+- **Clarifying Memory Pointers:** Visually grasp how registers act as base pointers, offsets, and indirect addresses to fetch operands from memory.
+- **High Retention Through Gamification:** Active problem-solving under a countdown timer drives significantly higher concept retention than passive slide reading.
 
 ---
 
-## 12. Future Enhancements
+## 6. Conclusion
 
-- **Level 4: MEMORY VAULT** — Cache mapping (direct-mapped, set-associative), hit/miss rate calculations, and memory addressing modes.
-- **Level 5: KERNEL OVERRIDE** — Instruction cycle stages, CPU pipelining throughput, and pipeline hazard detection.
-- **Local High-Score Persistence** — Store best scores and ranks locally using browser `localStorage`.
+**Binary Hacker Challenge** demonstrates that rigorous Computer Organization and Architecture education can be delivered through an exciting, accessible, and lightweight browser simulation. By combining randomized problem generation, interactive hardware inspection, friendly input validation, and an immersive terminal design, the application turns difficult low-level hardware concepts into an enjoyable learning experience for students and instructors alike.

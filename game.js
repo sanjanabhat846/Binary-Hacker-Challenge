@@ -11,6 +11,11 @@
   const HINT_COST = 20;
   const MAX_LIVES = 3;
   const QUESTION_TIME_SECONDS = 60;
+  const RAPID_QUESTION_TIME_SECONDS = 30;
+
+  function getTimeLimitForLevel(levelId) {
+    return levelId === 5 ? RAPID_QUESTION_TIME_SECONDS : QUESTION_TIME_SECONDS;
+  }
 
   const OPCODE_DESCRIPTIONS = {
     LOAD: "Load to Reg",
@@ -23,12 +28,62 @@
     HALT: "Halt CPU"
   };
 
+  const HIGH_SCORE_KEY = "binary_hacker_high_score";
+  const SOUND_PREF_KEY = "binary_hacker_sound_pref";
+
+  function loadHighScore() {
+    try {
+      if (typeof localStorage !== "undefined") {
+        const val = localStorage.getItem(HIGH_SCORE_KEY);
+        if (val !== null) {
+          const num = parseInt(val, 10);
+          if (!isNaN(num) && num >= 0) return num;
+        }
+      }
+    } catch (_err) {
+      // Storage restricted or disabled
+    }
+    return 0;
+  }
+
+  function saveHighScore(score) {
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(HIGH_SCORE_KEY, String(score));
+      }
+    } catch (_err) {
+      // Storage restricted
+    }
+  }
+
+  function loadSoundPref() {
+    try {
+      if (typeof localStorage !== "undefined") {
+        return localStorage.getItem(SOUND_PREF_KEY) === "true";
+      }
+    } catch (_err) {
+      // Default to muted
+    }
+    return false;
+  }
+
+  function saveSoundPref(enabled) {
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(SOUND_PREF_KEY, enabled ? "true" : "false");
+      }
+    } catch (_err) {
+      // Ignore
+    }
+  }
+
   const state = {
     screen: "start",
     currentLevel: 1,
     currentQuestionIndex: 0,
     questions: [],
     score: 0,
+    highScore: loadHighScore(),
     lives: MAX_LIVES,
     hintUsedThisLevel: false,
     timeLeft: QUESTION_TIME_SECONDS,
@@ -38,7 +93,7 @@
     completedLevels: [],
     cheatSheetOpen: false,
     endReason: "completed",
-    soundEnabled: false,
+    soundEnabled: loadSoundPref(),
     solvedCount: 0,
     totalTimeBonus: 0,
     hintsUsedCount: 0,
@@ -70,19 +125,24 @@
   }
 
   function calculateRank(score, levelsCleared, maxPlayable) {
-    if (levelsCleared >= maxPlayable && score >= 1400) {
+    const maxLvl = typeof maxPlayable === "number" ? maxPlayable : 5;
+    if (levelsCleared >= maxLvl && score >= 2000) {
       return "Elite Hacker";
     }
-    if (levelsCleared >= 2 || score >= 700) {
+    if (levelsCleared >= 4 || score >= 1200) {
       return "Hacker";
+    }
+    if (levelsCleared >= 2 || score >= 600) {
+      return "Cyber Infiltrator";
     }
     return "Script Kiddie";
   }
 
   function getRankSubtitle(rank) {
-    if (rank === "Elite Hacker") return "Principal COA Systems Architect";
-    if (rank === "Hacker") return "Certified Binary Intrusion Specialist";
-    return "Trainee Penetration Tester";
+    if (rank === "Elite Hacker") return "Principal COA Systems Architect // Root Access Granted";
+    if (rank === "Hacker") return "Certified Binary Intrusion Specialist // High Clearance";
+    if (rank === "Cyber Infiltrator") return "Junior Penetration Tester // Standard Clearance";
+    return "Trainee Penetration Tester // Basic Clearance";
   }
 
   // ==================== WEB AUDIO SFX (MUTED BY DEFAULT) ====================
@@ -131,6 +191,12 @@
         playBeep(659.25, 0.08, 0.08, "triangle", 0.06);
         playBeep(783.99, 0.16, 0.08, "triangle", 0.06);
         playBeep(1046.5, 0.24, 0.18, "triangle", 0.07);
+      } else if (type === "vault_unlocked") {
+        playBeep(523.25, 0, 0.09, "triangle", 0.07);
+        playBeep(659.25, 0.08, 0.09, "triangle", 0.07);
+        playBeep(783.99, 0.16, 0.09, "triangle", 0.07);
+        playBeep(1046.5, 0.24, 0.12, "triangle", 0.08);
+        playBeep(1318.5, 0.36, 0.25, "triangle", 0.09);
       } else {
         playBeep(720, 0, 0.04, "square", 0.025);
       }
@@ -149,6 +215,7 @@
 
   function toggleSound() {
     state.soundEnabled = !state.soundEnabled;
+    saveSoundPref(state.soundEnabled);
     updateSoundButton();
     if (state.soundEnabled) {
       playTone("click");
@@ -218,7 +285,7 @@
 
   function startTimer() {
     stopTimer();
-    state.timeLeft = QUESTION_TIME_SECONDS;
+    state.timeLeft = getTimeLimitForLevel(state.currentLevel);
     renderHud();
     if (typeof setInterval === "undefined") {
       return;
@@ -276,6 +343,7 @@
       }
     }
     if (screenName === "start") {
+      updateHighScoreDisplay();
       renderStartNodeList();
     }
   }
@@ -382,6 +450,7 @@
     const levelEl = getEl("hud-level");
     const nameEl = getEl("hud-level-name");
     const scoreEl = getEl("hud-score");
+    const hiScoreEl = getEl("hud-high-score");
     const livesEl = getEl("hud-lives");
     const timerEl = getEl("hud-timer");
     const timerBar = getEl("timer-bar");
@@ -389,6 +458,7 @@
     if (levelEl) levelEl.textContent = state.currentLevel + " / " + levels.length;
     if (nameEl) nameEl.textContent = levelMeta ? levelMeta.name : "LEVEL " + state.currentLevel;
     if (scoreEl) scoreEl.textContent = String(state.score);
+    if (hiScoreEl) hiScoreEl.textContent = String(state.highScore);
 
     if (livesEl) {
       const fullHearts = Math.max(0, state.lives);
@@ -406,7 +476,8 @@
     }
 
     if (timerBar) {
-      const pct = Math.max(0, Math.min(100, (state.timeLeft / QUESTION_TIME_SECONDS) * 100));
+      const maxTime = getTimeLimitForLevel(state.currentLevel);
+      const pct = Math.max(0, Math.min(100, (state.timeLeft / maxTime) * 100));
       timerBar.style.width = pct + "%";
       timerBar.classList.toggle("warning", state.timeLeft <= 15 && state.timeLeft > 5);
       timerBar.classList.toggle("danger", state.timeLeft <= 5);
@@ -441,6 +512,226 @@
     panel.hidden = !state.cheatSheetOpen;
   }
 
+  function renderHardwarePanel(question) {
+    const panel = getEl("hardware-panel");
+    const regGrid = getEl("hw-registers-grid");
+    const memTbody = getEl("hw-memory-tbody");
+    if (!panel) return;
+
+    if (!question || !question.memoryTable || !question.registers) {
+      panel.hidden = true;
+      return;
+    }
+
+    if (regGrid) {
+      const regKeys = ["R0", "R1", "R2", "R3"];
+      regGrid.innerHTML = regKeys
+        .map(function (k) {
+          const r = question.registers[k];
+          if (!r) return "";
+          return (
+            '<div class="hw-reg-card">' +
+            '<span class="hw-reg-name">' + r.name + "</span>" +
+            '<span class="hw-reg-val">' + r.value + "</span>" +
+            '<span class="hw-reg-hex">' + r.hexValue + "</span>" +
+            "</div>"
+          );
+        })
+        .join("");
+    }
+
+    if (memTbody) {
+      memTbody.innerHTML = question.memoryTable
+        .map(function (row) {
+          return (
+            "<tr>" +
+            '<td class="hw-mem-addr">' + row.address + "</td>" +
+            "<td>" + row.value + "</td>" +
+            "<td>" + row.hexValue + "</td>" +
+            "</tr>"
+          );
+        })
+        .join("");
+    }
+
+    panel.hidden = false;
+  }
+
+  function updateHighScoreDisplay() {
+    const startHi = getEl("start-high-score");
+    const hudHi = getEl("hud-high-score");
+    const endHi = getEl("end-high-score");
+    if (startHi) startHi.textContent = String(state.highScore);
+    if (hudHi) hudHi.textContent = String(state.highScore);
+    if (endHi) endHi.textContent = String(state.highScore);
+  }
+
+  let typingTimerId = null;
+
+  function stopTypeWriter() {
+    if (typingTimerId !== null) {
+      clearInterval(typingTimerId);
+      typingTimerId = null;
+    }
+  }
+
+  function typeWriterPrompt(text, onComplete) {
+    stopTypeWriter();
+    const promptEl = getEl("question-prompt");
+    if (!promptEl) return;
+
+    if (typeof setInterval === "undefined") {
+      promptEl.textContent = text;
+      if (typeof onComplete === "function") onComplete();
+      return;
+    }
+
+    promptEl.textContent = "";
+    promptEl.classList.add("is-typing");
+    let charIdx = 0;
+    const speedMs = 12;
+
+    typingTimerId = setInterval(function () {
+      if (charIdx < text.length) {
+        promptEl.textContent += text[charIdx];
+        charIdx += 1;
+      } else {
+        stopTypeWriter();
+        promptEl.classList.remove("is-typing");
+        if (typeof onComplete === "function") onComplete();
+      }
+    }, speedMs);
+  }
+
+  function flushTypeWriterPrompt(text) {
+    stopTypeWriter();
+    const promptEl = getEl("question-prompt");
+    if (promptEl) {
+      promptEl.textContent = text;
+      promptEl.classList.remove("is-typing");
+    }
+  }
+
+  function validateInputFormat(question, rawInput) {
+    const raw = String(rawInput || "");
+    const trimmed = raw.trim();
+
+    if (!trimmed) {
+      return {
+        valid: false,
+        message: "Empty payload. Please enter a valid answer before executing."
+      };
+    }
+
+    const qType = question.type || "";
+    const isBinaryType =
+      qType === "dec_to_bin" ||
+      qType === "twos_complement" ||
+      qType === "asm_to_bin" ||
+      ["AND", "OR", "XOR", "NOT", "SHL", "SHR"].indexOf(qType) !== -1;
+
+    if (isBinaryType) {
+      const cleaned = trimmed.replace(/^0b/i, "").replace(/\s+/g, "");
+
+      // Check for non-binary characters
+      if (/[^01]/.test(cleaned)) {
+        return {
+          valid: false,
+          message: "Payload contains invalid characters. Binary inputs must consist strictly of 0s and 1s."
+        };
+      }
+
+      // Check length constraints
+      if (qType === "asm_to_bin") {
+        if (cleaned.length !== 16) {
+          return {
+            valid: false,
+            message: "Invalid bit length (" + cleaned.length + " bits). Exactly 16 binary bits required [4b opcode | 4b reg | 8b operand]."
+          };
+        }
+      } else if (qType === "twos_complement") {
+        if (cleaned.length !== 8) {
+          return {
+            valid: false,
+            message: "Invalid bit length (" + cleaned.length + " bits). 8-bit two's complement must be exactly 8 bits."
+          };
+        }
+      } else {
+        if (cleaned.length > 8) {
+          return {
+            valid: false,
+            message: "Bit length overflow (" + cleaned.length + " bits). 8-bit binary answers cannot exceed 8 bits."
+          };
+        }
+      }
+      return { valid: true, cleaned: cleaned };
+    }
+
+    if (qType === "bin_to_dec" || qType === "field_operand") {
+      if (!/^-?\d+$/.test(trimmed)) {
+        return {
+          valid: false,
+          message: "Invalid format. Expected a decimal integer."
+        };
+      }
+      return { valid: true, cleaned: trimmed };
+    }
+
+    if (qType === "dec_to_hex") {
+      const cleanedHex = trimmed.replace(/^0x/i, "");
+      if (!/^[0-9a-fA-F]+$/.test(cleanedHex)) {
+        return {
+          valid: false,
+          message: "Invalid characters in hex field. Only digits 0–9 and letters A–F are allowed."
+        };
+      }
+      if (cleanedHex.length > 2) {
+        return {
+          valid: false,
+          message: "Hex overflow (" + cleanedHex.length + " hex digits). 8-bit value cannot exceed 2 hex characters."
+        };
+      }
+      return { valid: true, cleaned: cleanedHex };
+    }
+
+    if (qType === "bin_to_asm") {
+      if (!/^[a-zA-Z]+\s+R?\d+(\s*,\s*|\s+)\d+$/.test(trimmed)) {
+        return {
+          valid: false,
+          message: "Invalid assembly format. Use standard syntax: OPCODE REG, OPERAND (e.g. LOAD R2, 15)."
+        };
+      }
+      return { valid: true, cleaned: trimmed };
+    }
+
+    if (question.level === 4 || qType.startsWith("addressing_")) {
+      if (question.queryType === "ea") {
+        const lower = trimmed.toLowerCase();
+        if (String(question.answer).toLowerCase() === "none") {
+          return { valid: true, cleaned: lower };
+        }
+        const cleanedAddr = lower.replace(/^0x/, "");
+        if (!/^[0-9a-f]+$/i.test(cleanedAddr)) {
+          return {
+            valid: false,
+            message: "Invalid address format. Enter effective address in hex (e.g. 0x24) or decimal."
+          };
+        }
+      } else {
+        const lower = trimmed.toLowerCase();
+        if (!/^\d+$/.test(lower) && !/^0x[0-9a-f]+$/i.test(lower)) {
+          return {
+            valid: false,
+            message: "Invalid value format. Enter fetched numerical value in decimal or hex (e.g. 45 or 0x2D)."
+          };
+        }
+      }
+      return { valid: true, cleaned: trimmed };
+    }
+
+    return { valid: true, cleaned: trimmed };
+  }
+
   function renderQuestion() {
     const q = state.questions[state.currentQuestionIndex];
     if (!q) return;
@@ -468,7 +759,7 @@
       topicEl.textContent = q.topic || "COA";
     }
     if (promptEl) {
-      promptEl.textContent = q.prompt;
+      typeWriterPrompt(q.prompt);
     }
     if (codeEl) {
       if (q.code) {
@@ -497,6 +788,7 @@
     if (feedbackBox) feedbackBox.hidden = true;
 
     renderCheatSheet(q);
+    renderHardwarePanel(q);
     renderHud();
   }
 
@@ -533,14 +825,23 @@
     const q = state.questions[state.currentQuestionIndex];
     if (!q) return { ok: false, reason: "no_question" };
 
-    const trimmed = String(rawInput || "").trim();
-    if (!trimmed) {
-      playTone("denied");
+    flushTypeWriterPrompt(q.prompt);
+
+    const formatCheck = validateInputFormat(q, rawInput);
+    if (!formatCheck.valid) {
+      playTone("hint");
       triggerCardAnimation("is-denied");
-      showFeedback(false, "[X] ACCESS DENIED", "Empty payload. Enter a valid answer before submitting.", null);
-      return { ok: false, reason: "empty" };
+      showFeedback(
+        false,
+        "[!] INPUT FORMAT ERROR",
+        formatCheck.message + " (No life deducted).",
+        null
+      );
+      appendTerminalLog("warn", "Format alert: " + formatCheck.message);
+      return { ok: false, reason: "invalid_format", friendly: true };
     }
 
+    const trimmed = String(rawInput || "").trim();
     const isCorrect = typeof q.validate === "function"
       ? q.validate(trimmed)
       : trimmed.toUpperCase() === String(q.answer).trim().toUpperCase();
@@ -553,6 +854,11 @@
       state.solvedCount += 1;
       state.totalTimeBonus += timeBonus;
       state.awaitingNext = true;
+
+      if (state.score > state.highScore) {
+        state.highScore = state.score;
+        saveHighScore(state.highScore);
+      }
 
       playTone("granted");
       triggerCardAnimation("is-granted");
@@ -638,7 +944,11 @@
     const nextMeta = levels.find(function (l) { return l.id === nextLevelId; });
 
     if (!nextMeta || nextMeta.locked) {
-      endGame("playable_complete");
+      if (state.levelsCleared >= 5) {
+        endGame("vault_unlocked");
+      } else {
+        endGame("playable_complete");
+      }
       return;
     }
 
@@ -702,6 +1012,22 @@
     const statTimeBonus = getEl("stat-time-bonus");
     const statHints = getEl("stat-hints");
     const statAccuracy = getEl("stat-accuracy");
+    const vaultBanner = getEl("vault-unlocked-banner");
+
+    const isVaultUnlocked = (reason === "vault_unlocked" || state.levelsCleared >= 5);
+    if (vaultBanner) {
+      vaultBanner.hidden = !isVaultUnlocked;
+    }
+
+    const isNewRecord = state.score > 0 && state.score >= state.highScore;
+    if (state.score > state.highScore) {
+      state.highScore = state.score;
+      saveHighScore(state.highScore);
+    }
+    const endHi = getEl("end-high-score");
+    if (endHi) endHi.textContent = String(state.highScore);
+    const recordBadge = getEl("new-record-badge");
+    if (recordBadge) recordBadge.hidden = !isNewRecord;
 
     if (finalScore) finalScore.textContent = String(state.score);
     if (finalRank) finalRank.textContent = rank;
@@ -738,6 +1064,15 @@
       if (eyebrow) eyebrow.textContent = "// CONNECTION CLOSED";
       if (title) title.textContent = "MISSION ABORTED";
       if (summary) summary.textContent = "You disconnected cleanly from the target terminal.";
+    } else if (isVaultUnlocked) {
+      playTone("vault_unlocked");
+      if (eyebrow) eyebrow.textContent = "// MAINFRAME OVERRIDE COMPLETE";
+      if (title) title.textContent = "VAULT UNLOCKED";
+      if (summary) {
+        summary.textContent =
+          "All 5 security firewalls have been systematically breached! Central mainframe vault decrypted with full root privileges.";
+      }
+      appendTerminalLog("ok", "VAULT UNLOCKED: Final mainframe breach successful!");
     } else {
       if (eyebrow) eyebrow.textContent = "// INTRUSION REPORT";
       if (title) {
@@ -834,6 +1169,7 @@
 
   function init() {
     updateSoundButton();
+    updateHighScoreDisplay();
     renderStartNodeList();
     bindEvents();
     switchScreen("start");
@@ -857,7 +1193,10 @@
     useHint: useHint,
     toggleSound: toggleSound,
     endGame: endGame,
-    calculateRank: calculateRank
+    calculateRank: calculateRank,
+    validateInputFormat: validateInputFormat,
+    loadHighScore: loadHighScore,
+    saveHighScore: saveHighScore
   };
 
   global.Game = api;

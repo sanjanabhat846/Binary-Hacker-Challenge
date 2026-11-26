@@ -39,6 +39,7 @@
         <div class="hero-header">
           <div>
             <div class="terminal-eyebrow">// COMPUTER ORGANIZATION &amp; ARCHITECTURE SIMULATION</div>
+            <div class="high-score-topbar">// ALL-TIME HIGH SCORE: <span id="start-high-score">0</span> PTS</div>
             <h1 class="glitch-title">
               BINARY HACKER CHALLENGE<span class="cursor-blink">_</span>
             </h1>
@@ -47,7 +48,7 @@
             <div class="boot-line">&gt; INIT COA_KERNEL... <span class="ok">OK</span></div>
             <div class="boot-line">&gt; BITWISE_ALU_UNIT... <span class="ok">READY</span></div>
             <div class="boot-line">&gt; ISA_DECODER_16B... <span class="ok">ONLINE</span></div>
-            <div class="boot-line">&gt; TARGET_NODES [1-3]... <span class="warn">EXPOSED</span></div>
+            <div class="boot-line">&gt; TARGET_NODES [1-5]... <span class="ok">EXPOSED</span></div>
           </div>
         </div>
 
@@ -56,7 +57,8 @@
           <p class="storyline">
             An experimental mainframe is protected by five layered Computer Organization &amp; Architecture firewalls.
             As an ethical penetration tester, breach each security layer by converting number systems, evaluating
-            8-bit bitwise logic gates, and decoding raw 16-bit machine instructions before the intrusion timer expires.
+            8-bit bitwise logic gates, decoding raw 16-bit machine instructions, navigating CPU memory addressing modes,
+            and cracking the rapid-fire Final Vault before the security lockdown triggers.
           </p>
         </div>
 
@@ -75,10 +77,11 @@
           <div class="panel-box">
             <h2 class="panel-title">&gt; ENGAGEMENT RULES</h2>
             <ul class="rules-list">
-              <li><span class="highlight">5 Security Levels</span> (1&ndash;3 Playable, 4&ndash;5 Locked) &bull; 5 challenges per level</li>
+              <li><span class="highlight">5 Security Levels</span> (All 5 Playable) &bull; 5 challenges per level</li>
               <li><span class="highlight">+100 PTS</span> per breached node + <span class="highlight">Time Bonus</span> (remaining seconds)</li>
               <li><span class="highlight">3 Lives</span> per level &bull; Wrong payloads or timeouts deduct 1 life</li>
               <li><span class="highlight">1 Hint</span> per level &bull; Costs <span class="highlight">-20 PTS</span></li>
+              <li><span class="highlight">Final Vault</span> features rapid countdown timer per challenge</li>
               <li>Press <kbd>Enter</kbd> to submit answers and advance quickly</li>
             </ul>
           </div>
@@ -89,7 +92,8 @@
               <li><span class="highlight">Number Systems:</span> Decimal, 8-bit Binary, Hex, Two's Complement</li>
               <li><span class="highlight">ALU Logic Gates:</span> 8-bit AND, OR, XOR, NOT, Left/Right Shifts</li>
               <li><span class="highlight">ISA Decoding:</span> 16-bit <span class="highlight">[4b OPCODE | 4b REG | 8b OPERAND]</span></li>
-              <li><span class="highlight">Rank Tiers:</span> Script Kiddie &rarr; Hacker &rarr; Elite Hacker</li>
+              <li><span class="highlight">Memory Maze:</span> Immediate, Direct, Register, Reg Indirect, Indexed</li>
+              <li><span class="highlight">Final Vault:</span> Rapid-fire mixed COA systems penetration</li>
             </ul>
           </div>
         </div>
@@ -109,8 +113,8 @@
         <div class="roadmap-node" data-level="1">1. GATE KEEPER</div>
         <div class="roadmap-node" data-level="2">2. LOGIC GATE</div>
         <div class="roadmap-node" data-level="3">3. OPCODE CRACKER</div>
-        <div class="roadmap-node" data-level="4">4. MEMORY VAULT</div>
-        <div class="roadmap-node" data-level="5">5. KERNEL OVERRIDE</div>
+        <div class="roadmap-node" data-level="4">4. MEMORY MAZE</div>
+        <div class="roadmap-node" data-level="5">5. FINAL VAULT</div>
       </nav>
 
       <!-- HUD Stats Bar -->
@@ -126,6 +130,10 @@
         <div class="hud-item">
           <span class="hud-label">SCORE</span>
           <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">HIGH SCORE</span>
+          <span id="hud-high-score" class="hud-value">0</span>
         </div>
         <div class="hud-item">
           <span class="hud-label">LIVES</span>
@@ -181,6 +189,31 @@
           <div class="question-stage">
             <p id="question-prompt" class="question-prompt">Loading security challenge...</p>
             <div id="question-code" class="code-block" hidden></div>
+
+            <!-- Hardware Inspection Panel (Level 4: Registers & Memory Table) -->
+            <div id="hardware-panel" class="hardware-panel" hidden>
+              <div class="hw-grid">
+                <div class="hw-col hw-col-regs">
+                  <div class="hw-header">// CPU REGISTERS</div>
+                  <div id="hw-registers-grid" class="hw-reg-grid"></div>
+                </div>
+                <div class="hw-col hw-col-mem">
+                  <div class="hw-header">// RAM MEMORY SEGMENT</div>
+                  <div class="hw-mem-wrap">
+                    <table class="hw-mem-table">
+                      <thead>
+                        <tr>
+                          <th>ADDR</th>
+                          <th>DEC</th>
+                          <th>HEX</th>
+                        </tr>
+                      </thead>
+                      <tbody id="hw-memory-tbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Input & Action Controls -->
@@ -251,6 +284,11 @@
           <div class="stat-card">
             <span class="stat-label">FINAL SCORE</span>
             <span id="final-score" class="stat-value">0</span>
+            <span id="new-record-badge" class="badge badge-record" hidden>★ NEW RECORD ★</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">HIGH SCORE</span>
+            <span id="end-high-score" class="stat-value">0</span>
           </div>
           <div class="stat-card">
             <span class="stat-label">FINAL RANK</span>
@@ -286,8 +324,17 @@
           </div>
         </div>
 
+        <!-- Vault Unlocked Hero Banner (When Level 5 is completed) -->
+        <div id="vault-unlocked-banner" class="vault-unlocked-banner" hidden>
+          <div class="vault-glow-box">
+            <div class="vault-stamp">[ VAULT UNLOCKED ]</div>
+            <div class="vault-substamp">ALL 5 COA SECURITY FIREWALLS SYSTEMATICALLY BREACHED</div>
+            <div class="vault-meta">CLASSIFIED KERNEL PAYLOAD EXTRACTED // ROOT ACCESS GRANTED</div>
+          </div>
+        </div>
+
         <div id="locked-notice" class="terminal-alert alert-hint" hidden>
-          <strong>// SYSTEM NOTICE:</strong> Levels 1&ndash;3 have been breached! Levels 4 (Memory Vault) and 5 (Kernel Override) are currently locked placeholders for the next development phase.
+          <strong>// SYSTEM NOTICE:</strong> All 5 security levels are now active and operational.
         </div>
 
         <div class="start-actions end-actions">

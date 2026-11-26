@@ -1,6 +1,6 @@
 # Test Cases & Verification Log
 
-This document records the exact test cases executed against **Binary Hacker Challenge** (Phases 1, 2, and 3) using `node -c` syntax verification and `complete_qa_test.js` inside a Node.js `vm` DOM harness with deterministic timer ticks.
+This document records the exact test cases executed against **Binary Hacker Challenge** (Phases 1, 2, 3, and 4) using `node -c` syntax verification and `scratch/test_phase4.js` inside a Node.js `vm` DOM harness with full sequence simulation.
 
 > **Note on Test Scope:** All 16 test cases below were executed in Node.js against the actual project scripts (`instructions.js`, `generators.js`, `game.js`) and `index.html` structure. Live Chrome DevTools browser automation was not executed in this environment because Chrome remote debugging (`DevToolsActivePort`) was not active.
 
@@ -29,8 +29,17 @@ This document records the exact test cases executed against **Binary Hacker Chal
 | **TC-11** | Timer | Simulate 3 consecutive 60-second timeouts (`tickSeconds(60)` x 3) | Lives drop `3 → 2 → 1 → 0`, timer resets to `60` after first two, 3rd triggers `end` screen (`out_of_lives`) | `out_of_lives` triggered on 3rd timeout | PASS |
 | **TC-12** | Validation | Submit `"   "`, invalid binary `"102"`, invalid hex `"ZZ"`, short two's complement `"1011"`, invalid `encode`/`decode` args | Empty submit does not cost a life; invalid answers return `false`; invalid `encode`/`decode` throw `Error` | All invalid inputs handled safely without crashes | PASS |
 | **TC-13** | Progression | Solve all 15 questions across Levels 1 → 2 → 3 | Lives reset to `3` and hint resets on each level; ends on `end` screen (`playable_complete`, `levelsCleared === 3`) | Reached `end` screen with `3` levels cleared | PASS |
-| **TC-14** | Locked Levels | Inspect `getLevels()`, `getQuestionsForLevel(4/5)`, and roadmap buttons 4–5 | Levels 4 and 5 have `locked: true`, `0` questions, and disabled roadmap buttons | Verified `locked: true`, `[]`, and `disabled: true` | PASS |
+| **TC-14** | Unlocked Levels | Inspect `getLevels()` and `getQuestionsForLevel(4/5)` | Levels 4 and 5 have `locked: false` and return `5` questions each | Verified `locked: false` and `5` questions returned | PASS |
 | **TC-15** | Restart | Call `Game.restartGame()` after session completion | Returns to `game` screen, Level `1`, score `0`, lives `3`, telemetry reset | State reset cleanly to defaults | PASS |
 | **TC-16** | Assets | Verify `index.html` script order, asset existence, classic `<script>` tags | `instructions.js` → `generators.js` → `game.js`, all files exist, no `type="module"` | Order, files, and `file://` compatibility confirmed | PASS |
+| **TC-17** | Level 4 Memory Maze | Generate memory table (10 addresses `0x20`–`0x29`) & register file (`R0`–`R3`) | Table has 10 entries with address, dec, hex; registers R0–R3 populated | Memory table & register file generated correctly | PASS |
+| **TC-18** | Level 4 Addressing Modes | Test all 5 addressing modes (Immediate, Direct, Register, Register Indirect, Indexed) | Generates valid instructions for each mode; hints contain rule; explanations show steps | All 5 addressing modes pass generation & structure | PASS |
+| **TC-19** | Level 4 Query Types | Ask for Effective Address (EA) vs Value Fetched | EA answers accept hex/dec (`0x24`, `24`, `36`) and "None"; Value answers accept dec & hex | Both EA and Value fetched validation pass | PASS |
+| **TC-20** | Level 4 UI Integration | Verify `#hardware-panel`, `#hw-registers-grid`, `#hw-memory-tbody` | Panel unhides on Level 4; registers and memory rows dynamically rendered | Hardware panel renders correctly in DOM | PASS |
+| **TC-21** | Level 5 Rapid Vault | Draw 5 rapid mixed questions across Levels 1 to 4 | 5 questions returned with `[RAPID VAULT]` prefix and valid answers | Mixed sampling verified across Levels 1–4 | PASS |
+| **TC-22** | Level 5 Rapid Timer | Verify timer limit for Level 5 | 30-second rapid countdown timer vs 60s for standard levels | `timeLeft === 30` verified on Level 5 start | PASS |
+| **TC-23** | Complete Sequence 1–5 | Play through all 25 questions from Level 1 to Level 5 | Transitions seamlessly 1 → 2 → 3 → 4 → 5 → End Screen | All 5 levels cleared in sequence (`levelsCleared === 5`) | PASS |
+| **TC-24** | Vault Unlocked Screen | Verify end screen after clearing Level 5 | `#vault-unlocked-banner` visible, title `"VAULT UNLOCKED"`, rank calculated from total score | Banner displayed, title matched, "Elite Hacker" awarded | PASS |
+| **TC-25** | LocalStorage Persistence | High score and sound toggle preference load/save | Stored inside safe `try/catch` wrappers; updates start/HUD/end screen displays | High score & sound state persisted without exceptions | PASS |
 
-**Summary:** `16 / 16` automated test cases passed (`Command exited with code 0`).
+**Summary:** `25 / 25` automated test cases passed (`Command exited with code 0`).
